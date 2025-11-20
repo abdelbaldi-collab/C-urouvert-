@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cœur Ouvert - Site de Rencontre</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: #333;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: #ff6b6b;
+        }
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            color: white;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('1000008487.png') center/cover no-repeat;
+            border-radius: 15px;
+            margin: 2rem 0;
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 1;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: modalAppear 0.3s ease-out;
+        }
+        @keyframes modalAppear {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .close-btn {
+            float: right;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s;
+        }
+        .close-btn:hover {
+            color: #ff6b6b;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            background: #ff6b6b;
+            color: white;
+            margin: 5px;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+            background: #ff5252;
+        }
+        .btn-premium {
+            background: #0070ba;
+        }
+        .btn-premium:hover {
+            background: #005a9e;
+        }
+        .profiles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        .profile-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #ddd;
+            margin: 0 auto 1rem;
+            background-size: cover;
+            background-position: center;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #ff6b6b;
+            outline: none;
+        }
+        .chat-messages {
+            height: 200px;
+            border: 1px solid #ddd;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            overflow-y: auto;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        .premium-banner {
+            background: gold;
+            color: #333;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            margin: 1rem 0;
+            font-weight: bold;
+            display: none;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+        .timer {
+            color: #ff6b6b;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 1rem 0;
+            display: none;
+        }
+        .photo-upload {
+            border: 2px dashed #ddd;
+            padding: 1rem;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 1rem 0;
+            transition: border-color 0.3s;
+        }
+        .photo-upload:hover {
+            border-color: #ff6b6b;
+        }
+        .photo-preview {
+            max-width: 150px;
+            max-height: 150px;
+            margin: 1rem auto;
+            display: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .warning-message {
+            background: #fff3cd;
+            color: #856404;
+            padding: 0.5rem;
+            border-radius: 5px;
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+            text-align: center;
+            border: 1px solid #ffeaa7;
+        }
+        .message {
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            background: #f1f1f1;
+        }
+        .message.own {
+            background: #e1f5fe;
+            text-align: right;
+        }
+        footer {
+            background: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            text-align: center;
+            color: #666;
+        }
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav-links {
+                gap: 1rem;
+            }
+            .hero {
+                min-height: 50vh;
+                padding: 2rem 0;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .hero p {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">❤️ Cœur Ouvert</div>
+                <div class="nav-links">
+                    <a onclick="showSection('accueil')">Accueil</a>
+                    <a onclick="showSection('profils')">Profils</a>
+                    <a onclick="showLoginModal()">Connexion</a>
+                    <a onclick="showRegisterModal()">Inscription</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Section Accueil AVEC VOTRE IMAGE -->
+        <section id="accueil">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1 style="font-size: 3rem; margin-bottom: 1rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">Cœur Ouvert</h1>
+                    <p style="font-size: 1.5rem; margin-bottom: 2rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">Trouvez l'amour avec Cœur Ouvert</p>
+                    <button class="btn" onclick="showRegisterModal()" style="font-size: 1.2rem; padding: 15px 40px;">Commencer l'aventure</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Profils -->
+        <section id="profils" style="display: none;">
+            <!-- Bannière Premium pour les hommes - CACHÉE AU DÉBUT -->
+            <div id="premiumBanner" class="premium-banner">
+                ⚠️ Pour continuer à utiliser Cœur Ouvert, passez à la version Premium
+            </div>
+
+            <!-- Timer pour les hommes -->
+            <div id="timer" class="timer">
+                Temps restant : <span id="timeLeft">02:00</span>
+            </div>
+
+            <h2 style="text-align: center; color: white; margin-bottom: 2rem;">Profils recommandés</h2>
+            <div class="profiles-grid">
+                <div class="profile-card">
+                    <div class="profile-img" style="background-image: url('https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60')"></div>
+                    <h3>Marie, 28 ans</h3>
+                    <p>Paris</p>
+                    <p>J'aime les voyages et la photographie</p>
+                    <button class="btn" onclick="openChat('Marie')">💌 Message</button>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-img" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60')"></div>
+                    <h3>Thomas, 32 ans</h3>
+                    <p>Lyon</p>
+                    <p>Sportif et passionné de cuisine</p>
+                    <button class="btn" onclick="openChat('Thomas')">💌 Message</button>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-img" style="background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60')"></div>
+                    <h3>Sophie, 25 ans</h3>
+                    <p>Marseille</p>
+                    <p>Étudiante en art, j'aime la musique</p>
+                    <button class="btn" onclick="openChat('Sophie')">💌 Message</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal Connexion -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('loginModal')">&times;</span>
+            <h2>Connexion</h2>
+            <div class="form-group">
+                <input type="email" placeholder="Email" id="loginEmail">
+            </div>
+            <div class="form-group">
+                <input type="password" placeholder="Mot de passe" id="loginPassword">
+            </div>
+            <button class="btn" style="width: 100%;" onclick="login()">Se connecter</button>
+            <p style="text-align: center; margin-top: 1rem;">
+                <a href="https://djonasse667.github.io/Coeurouvert-/" target="_blank" style="color: #ff6b6b;">Créer un compte</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal Inscription -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('registerModal')">&times;</span>
+            <h2>Inscription</h2>
+            <div class="warning-message">
+                🔒 Pour votre sécurité, ne partagez jamais vos coordonnées personnelles
+            </div>
+            <div class="form-group">
+                <input type="text" placeholder="Nom complet" id="registerName">
+            </div>
+            <div class="form-group">
+                <input type="email" placeholder="Email" id="registerEmail">
+            </div>
+            <div class="form-group">
+                <input type="password" placeholder="Mot de passe" id="registerPassword">
+            </div>
+            <div class="form-group">
+                <select id="registerGender">
+                    <option value="">-- Choisir le sexe --</option>
+                    <option value="male">Homme</option>
+                    <option value="female">Femme</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <input type="number" placeholder="Âge" id="registerAge" min="18" max="100">
+            </div>
+            <div class="form-group">
+                <textarea placeholder="Description personnelle..." id="registerBio" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+                    <p>📷 Cliquez pour uploader une photo de profil</p>
+                    <img id="photoPreview" class="photo-preview" alt="Aperçu photo">
+                </div>
+                <input type="file" id="photoInput" accept="image/*" style="display: none;" onchange="previewPhoto(event)">
+            </div>
+            <button class="btn" style="width: 100%;" onclick="register()">Créer mon compte</button>
+        </div>
+    </div>
+
+    <!-- Modal Chat -->
+    <div id="chatModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('chatModal')">&times;</span>
+            <h2 id="chatTitle">Conversation</h2>
+            <div class="warning-message">
+                ⚠️ Pour votre sécurité, ne partagez jamais : email, téléphone, WhatsApp, Viber, Instagram, Telegram
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <p><strong>Système:</strong> Bienvenue dans la conversation !</p>
+            </div>
+            <div class="form-group">
+                <input type="text" id="messageInput" placeholder="Tapez votre message..." onkeypress="if(event.key=='Enter') sendMessage()">
+            </div>
+            <button class="btn" style="width: 100%;" onclick="sendMessage()">➤ Envoyer le message</button>
+        </div>
+    </div>
+
+    <!-- Modal Paiement Premium - PRIX CACHÉ JUSQU'AU BLOCAGE -->
+    <div id="premiumModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('premiumModal')">&times;</span>
+            <h2>Passer à la version Premium</h2>
+            <div class="premium-banner">
+                💎 Version Premium
+            </div>
+            <p style="text-align: center; margin: 1rem 0;">
+                Votre période d'essai est terminée. Passez à la version Premium pour continuer !
+            </p>
+            
+            <!-- Formulaire de paiement PayPal -->
+            <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank">
+                <input type="hidden" name="cmd" value="_xclick">
+                <input type="hidden" name="business" value="abdelbaldi@hotmail.fr">
+                <input type="hidden" name="item_name" value="Abonnement Premium Cœur Ouvert">
+                <input type="hidden" name="amount" value="9.90">
+                <input type="hidden" name="currency_code" value="EUR">
+                <input type="hidden" name="return" value="https://djonasse667.github.io/Coeurouvert-/success">
+                <input type="hidden" name="cancel_return" value="https://djonasse667.github.io/Coeurouvert-/cancel">
+                
+                <button type="submit" class="btn btn-premium" style="width: 100%;">
+                    💳 Activer Premium - 9,90€
+                </button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 1rem; font-size: 0.9rem; color: #666;">
+                ✅ Accès illimité à tous les profils<br>
+                ✅ Messagerie sans restrictions<br>
+                ✅ Support prioritaire
+            </p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>❤️ Cœur Ouvert - Site de rencontre sécurisé</p>
+            <p>© 2023 Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        // Stockage simple des données
+        let currentUser = null;
+        let currentChatWith = null;
+        let userTimer = null;
+        let timeLeft = 120; // 2 minutes en secondes
+
+        // Liste des mots interdits (coordonnées)
+        const forbiddenWords = [
+            '@', 'gmail', 'hotmail', 'yahoo', 'outlook', 'icloud',
+            '06', '07', '+33', 'téléphone', 'phone', 'numéro',
+            'whatsapp', 'viber', 'telegram', 'instagram', 'snapchat',
+            'facebook', 'fb', 'twitter', 'tiktok', 'discord',
+            'www.', 'http', '.com', '.fr', '.net'
+        ];
+
+        // Fonctions pour les modales
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+        }
+
+        function showRegisterModal() {
+            document.getElementById('registerModal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showSection(sectionId) {
+            document.getElementById('accueil').style.display = 'none';
+            document.getElementById('profils').style.display = 'none';
+            if (sectionId === 'accueil') document.getElementById('accueil').style.display = 'block';
+            if (sectionId === 'profils') document.getElementById('profils').style.display = 'block';
+        }
+
+        // Preview photo
+        function previewPhoto(event) {
+            const input = event.target;
+            const preview = document.getElementById('photoPreview');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Vérification des coordonnées dans les messages
+        function containsForbiddenContent(message) {
+            const lowerMessage = message.toLowerCase();
+            return forbiddenWords.some(word => lowerMessage.includes(word));
+        }
+
+        // Connexion
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (email && password) {
+                currentUser = { 
+                    email: email, 
+                    name: email.split('@')[0],
+                    gender: 'male', // Pour la démo, on suppose que c'est un homme
+                    isPremium: false
+                };
+                alert('Connexion réussie ! Bienvenue ' + currentUser.name);
+                closeModal('loginModal');
+                
+                // Si c'est un homme non premium, démarrer le timer
+                if (currentUser.gender === 'male' && !currentUser.isPremium) {
+                    startPremiumTimer();
+                }
+            } else {
+                alert('Veuillez remplir tous les champs');
+            }
+        }
+
+        // Inscription
+        function register() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const gender = document.getElementById('registerGender').value;
+            const age = document.getElementById('registerAge').value;
+            const bio = document.getElementById('registerBio').value;
+            
+            if (name && email && password && gender && age) {
+                currentUser = { 
+                    name: name, 
+                    email: email,
+                    gender: gender,
+                    age: age,
+                    bio: bio,
+                    isPremium: false
+                };
+                
+                alert('Compte créé avec succès ! Bienvenue ' + name);
+                closeModal('registerModal');
+                
+                // Si c'est un homme, démarrer le timer
+                if (gender === 'male') {
+                    startPremiumTimer();
+                }
+            } else {
+                alert('Veuillez remplir tous les champs obligatoires');
+            }
+        }
+
+        // Timer pour l'offre premium
+        function startPremiumTimer() {
+            document.getElementById('premiumBanner').style.display = 'block';
+            document.getElementById('timer').style.display = 'block';
+            
+            userTimer = setInterval(function() {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timeLeft').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(userTimer);
+                    showPremiumModal();
+                }
+            }, 1000);
+        }
+
+        function showPremiumModal() {
+            document.getElementById('premiumModal').style.display = 'flex';
+        }
+
+        // Chat
+        function openChat(personName) {
+            if (!currentUser) {
+                showLoginModal();
+                return;
+            }
+            
+            // Vérifier si l'utilisateur doit payer
+            if (currentUser.gender === 'male' && !currentUser.isPremium && timeLeft <= 0) {
+                showPremiumModal();
+                return;
+            }
+            
+            currentChatWith = personName;
+            document.getElementById('chatTitle').textContent = 'Conversation avec ' + personName;
+            document.getElementById('chatMessages').innerHTML = '<div class="message"><strong>' + personName + ':</strong> Bonjour ! 👋</div>';
+            document.getElementById('chatModal').style.display = 'flex';
+            document.getElementById('messageInput').focus();
+        }
+
+        function sendMessage() {
+            if (!currentUser) {
+                showLoginModal();
+                return;
+            }
+            
+            // Vérifier si l'utilisateur doit payer
+            if (currentUser.gender === 'male' && !currentUser.isPremium && timeLeft <= 0) {
+                showPremiumModal();
+                return;
+            }
+            
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                // Vérifier si le message contient des coordonnées
+                if (containsForbiddenContent(message)) {
+                    alert('⚠️ Pour votre sécurité, ne partagez pas de coordonnées personnelles');
+                    input.value = '';
+                    return;
+                }
+                
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.innerHTML += '<div class="message own"><strong>Vous:</strong> ' + message + '</div>';
+                input.value = '';
+                
+                // Réponse automatique après 1 seconde
+                setTimeout(() => {
+                    const responses = [
+                        "Merci pour votre message ! 😊",
+                        "C'est très gentil de votre part !",
+                        "Je suis contente de discuter avec vous 💕",
+                        "Voulez-vous qu'on se rencontre ?",
+                        "Vous semblez très sympathique !"
+                    ];
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    chatMessages.innerHTML += '<div class="message"><strong>' + currentChatWith + ':</strong> ' + randomResponse + '</div>';
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 1000);
+                
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        // Fermer les modales en cliquant à l'extérieur
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
